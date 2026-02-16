@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Algorithmic Trading Quiz</title>
+    <style>
+        :root {
+            --primary: #6c5ce7;
+            --primary-dark: #5a4bd1;
+            --correct: #00b894;
+            --correct-bg: #e6f9f3;
+            --wrong: #d63031;
+            --wrong-bg: #fde8e8;
+            --bg: #f0f2f5;
+            --card: #ffffff;
+            --text: #2d3436;
+            --text-light: #636e72;
+            --border: #dfe6e9;
+            --shadow: 0 4px 24px rgba(0,0,0,0.08);
+            --radius: 12px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 24px 16px;
+        }
+
+        /* Header */
+        .quiz-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .quiz-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .quiz-header p {
+            color: var(--text-light);
+            font-size: 15px;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            background: var(--border);
+            border-radius: 100px;
+            height: 10px;
+            margin-bottom: 8px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), #a29bfe);
+            border-radius: 100px;
+            transition: width 0.4s ease;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: var(--text-light);
+            margin-bottom: 24px;
+        }
+
+        /* Card */
+        .quiz-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 32px;
+            margin-bottom: 24px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-number {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 100px;
+            margin-bottom: 16px;
+        }
+
+        .question-text {
+            font-size: 18px;
+            font-weight: 600;
+            line-height: 1.5;
+            margin-bottom: 24px;
+        }
+
+        /* Options */
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: #fafbfc;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            padding: 14px 18px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 15px;
+            text-align: left;
+            width: 100%;
+            color: var(--text);
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary);
+            background: #f3f0ff;
+        }
+
+        .option-btn.selected {
+            border-color: var(--primary);
+            background: #ede9ff;
+            font-weight: 600;
+        }
+
+        .option-letter {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--border);
+            font-weight: 700;
+            font-size: 13px;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+
+        .option-btn.selected .option-letter {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Navigation */
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 12px 32px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: var(--border);
+            color: var(--text);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #c8d6db;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        /* Start Screen */
+        .start-screen {
+            text-align: center;
+            padding: 48px 32px;
+        }
+
+        .start-screen .icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        .start-screen h2 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .start-screen p {
+            color: var(--text-light);
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+
+        .start-stats {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            margin-bottom: 32px;
+        }
+
+        .start-stat {
+            text-align: center;
+        }
+
+        .start-stat .num {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .start-stat .label {
+            font-size: 13px;
+            color: var(--text-light);
+        }
+
+        /* Results */
+        .results-screen {
+            text-align: center;
+            padding: 32px;
+        }
+
+        .results-screen h2 {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        .results-screen .subtitle {
+            color: var(--text-light);
+            margin-bottom: 24px;
+        }
+
+        .score-circle {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            border: 6px solid;
+        }
+
+        .score-circle.great {
+            border-color: var(--correct);
+            background: var(--correct-bg);
+        }
+
+        .score-circle.ok {
+            border-color: #fdcb6e;
+            background: #fef9e7;
+        }
+
+        .score-circle.bad {
+            border-color: var(--wrong);
+            background: var(--wrong-bg);
+        }
+
+        .score-circle .score-num {
+            font-size: 36px;
+            font-weight: 800;
+        }
+
+        .score-circle .score-label {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        .results-stats {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .result-stat {
+            padding: 12px 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .result-stat.correct-stat {
+            background: var(--correct-bg);
+        }
+
+        .result-stat.wrong-stat {
+            background: var(--wrong-bg);
+        }
+
+        .result-stat .rs-num {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .result-stat .rs-label {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        /* Review Grid */
+        .review-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 32px 0 16px;
+            text-align: left;
+        }
+
+        .review-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            text-align: left;
+        }
+
+        .review-card {
+            border-radius: 10px;
+            padding: 18px 20px;
+            border-left: 5px solid;
+        }
+
+        .review-card.correct-card {
+            background: var(--correct-bg);
+            border-color: var(--correct);
+        }
+
+        .review-card.wrong-card {
+            background: var(--wrong-bg);
+            border-color: var(--wrong);
+        }
+
+        .review-card .rc-q {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .review-card .rc-detail {
+            font-size: 13px;
+            color: var(--text-light);
+            line-height: 1.5;
+        }
+
+        .review-card .rc-detail span {
+            font-weight: 600;
+        }
+
+        .review-card .rc-detail .green { color: var(--correct); }
+        .review-card .rc-detail .red { color: var(--wrong); }
+
+        .badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 10px;
+            border-radius: 100px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge.correct-badge {
+            background: var(--correct);
+            color: white;
+        }
+
+        .badge.wrong-badge {
+            background: var(--wrong);
+            color: white;
+        }
+
+        .btn-group-center {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 32px;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .quiz-card { padding: 20px; }
+            .question-text { font-size: 16px; }
+            .start-stats { gap: 16px; }
+            .results-stats { flex-direction: column; align-items: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="app"></div>
+
+    <script>
+    // ====================================================================
+    // QUESTION BANK — MODULAR: Replace this array with any set of questions
+    // Each question: { q: "...", options: ["A","B","C","D"], answer: 0-3 }
+    // ====================================================================
+    const QUESTION_BANK = [
+        // --- Core Definitions ---
+        {
+            q: "What is algorithmic trading?",
+            options: [
+                "A computer algorithm that follows a set of instructions to place trades when an asset's price is not what it should be",
+                "A manual process where traders use intuition to buy stocks",
+                "A government-regulated method of trading commodities",
+                "Software that predicts the future price of any asset with certainty"
+            ],
+            answer: 0
+        },
+        {
+            q: "Algorithmic trading is the same as high frequency trading.",
+            options: ["True", "False", "Only for stocks", "Only for futures"],
+            answer: 1
+        },
+        {
+            q: "Which of the following is NOT a key point about algorithmic trading mentioned in the module?",
+            options: [
+                "Can be passive portfolio management",
+                "Different than discretionary trading",
+                "Requires dozens of strategies to be effective",
+                "Not the same as high frequency trading"
+            ],
+            answer: 2
+        },
+        {
+            q: "Algorithmic trading can include passive portfolio management.",
+            options: ["True", "False", "Only in bear markets", "Only with bonds"],
+            answer: 0
+        },
+        {
+            q: "How does algorithmic trading differ from discretionary trading?",
+            options: [
+                "Algorithmic trading follows predefined instructions; discretionary relies on personal judgment",
+                "They are exactly the same",
+                "Discretionary trading is always automated",
+                "Algorithmic trading has no rules"
+            ],
+            answer: 0
+        },
+        // --- Types of Algorithmic Trading Systems ---
+        {
+            q: "How many types of algorithmic trading systems does the module identify?",
+            options: ["1", "2", "3", "5"],
+            answer: 1
+        },
+        {
+            q: "Which type of algorithmic trading system is based on data mining?",
+            options: ["Type 1", "Type 2", "Type 3", "Both Type 1 and 2"],
+            answer: 0
+        },
+        {
+            q: "Which type of algorithmic trading system models market inefficiencies?",
+            options: ["Type 1", "Type 2", "Type 3", "Neither"],
+            answer: 1
+        },
+        {
+            q: "Which type of trading system does the module focus on?",
+            options: [
+                "Systems based on data mining",
+                "Systems that model market inefficiencies",
+                "High frequency trading systems",
+                "Systems based on social media sentiment"
+            ],
+            answer: 1
+        },
+        {
+            q: "What is an advantage of data mining-based systems?",
+            options: [
+                "Market data is abundant",
+                "Edge is more persistent",
+                "Robust to parameter changes",
+                "Less sensitive to overfitting"
+            ],
+            answer: 0
+        },
+        {
+            q: "Which is a disadvantage of data mining-based systems?",
+            options: [
+                "Very little signal",
+                "More difficult to model and build",
+                "Prone to overfitting",
+                "Impossible to prove or disprove"
+            ],
+            answer: 2
+        },
+        {
+            q: "'Vanishing edge' is a disadvantage of which type of system?",
+            options: [
+                "Systems based on data mining",
+                "Systems that model market inefficiencies",
+                "Both types equally",
+                "Neither type"
+            ],
+            answer: 0
+        },
+        {
+            q: "Which is an advantage of systems that model market inefficiencies?",
+            options: [
+                "Computing is relatively cheap",
+                "Avoid the hard work of hypothesis formation",
+                "Edge is more persistent",
+                "Market data is abundant"
+            ],
+            answer: 2
+        },
+        {
+            q: "Systems that model market inefficiencies are robust to parameter changes.",
+            options: ["True", "False", "Only sometimes", "Only for equities"],
+            answer: 0
+        },
+        {
+            q: "Which is a disadvantage of systems modeling market inefficiencies?",
+            options: [
+                "Prone to overfitting",
+                "Vanishing edge",
+                "Very little signal",
+                "No economic rationale"
+            ],
+            answer: 2
+        },
+        {
+            q: "Data mining-based systems have 'no economic rationale' as a disadvantage.",
+            options: ["True", "False", "Only for crypto", "Only for forex"],
+            answer: 0
+        },
+        {
+            q: "Which system type avoids the hard work of hypothesis formation?",
+            options: [
+                "Systems based on data mining",
+                "Systems that model market inefficiencies",
+                "Both equally",
+                "Neither"
+            ],
+            answer: 0
+        },
+        {
+            q: "Systems that model market inefficiencies are 'impossible to prove (or disprove)'.",
+            options: ["True", "False", "Only in backtests", "Only in live trading"],
+            answer: 0
+        },
+        {
+            q: "'Strategies less sensitive to overfitting' is an advantage of which type?",
+            options: [
+                "Type 1: Data mining",
+                "Type 2: Market inefficiency modeling",
+                "Both types",
+                "Neither type"
+            ],
+            answer: 1
+        },
+        {
+            q: "Which system type says 'computing is relatively cheap' as an advantage?",
+            options: [
+                "Type 1: Data mining-based",
+                "Type 2: Market inefficiency modeling",
+                "Both types",
+                "Neither"
+            ],
+            answer: 0
+        },
+        // --- Market Inefficiencies ---
+        {
+            q: "What is a market inefficiency?",
+            options: [
+                "A guaranteed profit opportunity with no risk",
+                "An asset mispricing that periodically and consistently appears in the market",
+                "A government subsidy for traders",
+                "A type of trading fee"
+            ],
+            answer: 1
+        },
+        {
+            q: "Market inefficiencies are based on which of the following?",
+            options: [
+                "Trader psychology, economics, microstructure, or company events",
+                "Only government policy changes",
+                "Only social media trends",
+                "Only analyst recommendations"
+            ],
+            answer: 0
+        },
+        {
+            q: "Market inefficiencies occasionally present themselves against what?",
+            options: [
+                "The randomness of the market",
+                "Government regulations",
+                "Exchange rules",
+                "Broker commissions"
+            ],
+            answer: 0
+        },
+        {
+            q: "Our job as algorithmic traders is to:",
+            options: [
+                "Detect, predict, and trade patterns of market inefficiency",
+                "Eliminate all market risk",
+                "Follow the advice of financial analysts only",
+                "Buy and hold forever"
+            ],
+            answer: 0
+        },
+        {
+            q: "Our edge comes from the ability to consistently ___ 'cheap' and ___ 'expensive'.",
+            options: [
+                "buy, sell",
+                "sell, buy",
+                "hold, trade",
+                "borrow, lend"
+            ],
+            answer: 0
+        },
+        // --- Edge ---
+        {
+            q: "What is 'edge' in trading?",
+            options: [
+                "Positive expected value derived from exploiting a market inefficiency",
+                "Having the fastest computer",
+                "Access to insider information",
+                "Trading with the highest leverage possible"
+            ],
+            answer: 0
+        },
+        {
+            q: "Edge can also be described as:",
+            options: [
+                "Probability-weighted value of all payoffs summed over all possible outcomes",
+                "The maximum possible profit on a single trade",
+                "The minimum loss on a losing trade",
+                "The amount of capital required to start trading"
+            ],
+            answer: 0
+        },
+        {
+            q: "Edge is the return you expect to realize if you execute how many trades?",
+            options: [
+                "An infinite number of trades",
+                "Exactly 10 trades",
+                "One single trade",
+                "100 trades"
+            ],
+            answer: 0
+        },
+        {
+            q: "Can a single trade with positive edge still lose money?",
+            options: [
+                "Yes, a single trade can win or lose but over the long run you make money",
+                "No, every trade with edge wins",
+                "Only if you use leverage",
+                "Only in bear markets"
+            ],
+            answer: 0
+        },
+        {
+            q: "The best edges are explainable, which helps with:",
+            options: [
+                "Risk management and portfolio construction",
+                "Getting more followers on social media",
+                "Avoiding all taxes",
+                "Increasing leverage"
+            ],
+            answer: 0
+        },
+        // --- Dice Game (Expected Value) ---
+        {
+            q: "In the dice game, you get paid \$1,000 if the die lands on which numbers?",
+            options: ["5 or 6", "1 or 2", "3 or 4", "Any number"],
+            answer: 0
+        },
+        {
+            q: "In the dice game, what is the fair value to play?",
+            options: ["\$333", "\$500", "\$167", "\$1,000"],
+            answer: 0
+        },
+        {
+            q: "In the dice game, if the die lands on 1 through 4, you get paid:",
+            options: ["\$0", "\$500", "\$250", "\$1,000"],
+            answer: 0
+        },
+        {
+            q: "What is the probability of any single outcome on a six-sided die?",
+            options: ["16.7%", "25%", "33%", "50%"],
+            answer: 0
+        },
+        {
+            q: "If you could play the dice game for \$300, would you have positive edge?",
+            options: [
+                "Yes, because \$300 < \$333 fair value",
+                "No, because you could still lose",
+                "No, because the game is rigged",
+                "Only if you play once"
+            ],
+            answer: 0
+        },
+        {
+            q: "If you pay \$400 to play the dice game, you have:",
+            options: [
+                "Negative edge, because \$400 > \$333 fair value",
+                "Positive edge",
+                "Zero edge",
+                "Infinite edge"
+            ],
+            answer: 0
+        },
+        {
+            q: "The weighted payoff for rolling a 5 in the dice game is:",
+            options: ["\$166.67", "\$333.33", "\$1,000", "\$0"],
+            answer: 0
+        },
+        {
+            q: "The expected value concept in the dice game illustrates:",
+            options: [
+                "What 'edge' means in trading",
+                "How to pick stocks",
+                "How exchanges work",
+                "How to open a brokerage account"
+            ],
+            answer: 0
+        },
+        {
+            q: "Paying less than \$333 to play the dice game infinite times would result in:",
+            options: [
+                "Long-term profit",
+                "Long-term loss",
+                "Breaking even exactly",
+                "Bankruptcy"
+            ],
+            answer: 0
+        },
+        {
+            q: "Edge in the dice game is found by paying _____ than the fair value.",
+            options: ["Less", "More", "Exactly", "Double"],
+            answer: 0
+        },
+        // --- Scientific Method / Building Strategies ---
+        {
+            q: "The module recommends following what method when building trading strategies?",
+            options: [
+                "The Scientific Method",
+                "Trial and error without structure",
+                "Copy what social media influencers do",
+                "Random guessing"
+            ],
+            answer: 0
+        },
+        {
+            q: "What is Step 1 in building a trading strategy?",
+            options: [
+                "Ask a Question (Define the Trading Problem)",
+                "Backtest the strategy",
+                "Execute the trade",
+                "Collect and analyze data"
+            ],
+            answer: 0
+        },
+        {
+            q: "Step 1 involves observing what?",
+            options: [
+                "The market and economy to generate ideas for market inefficiencies",
+                "Only stock charts",
+                "Only news headlines",
+                "Social media sentiment exclusively"
+            ],
+            answer: 0
+        },
+        {
+            q: "Which is NOT a listed source of trading ideas in Step 1?",
+            options: [
+                "Following popular Reddit posts blindly",
+                "Different expressions of the same hypothesis",
+                "Geopolitical shocks",
+                "Supply and demand imbalances"
+            ],
+            answer: 0
+        },
+        {
+            q: "'Illiquid or mispriced ETFs' is listed as a source of trading ideas.",
+            options: ["True", "False", "Only for professional traders", "Only in emerging markets"],
+            answer: 0
+        },
+        {
+            q: "'Temporary dislocations of normal relationships' is a source of trading ideas.",
+            options: ["True", "False", "Only in bear markets", "Only for bonds"],
+            answer: 0
+        },
+        {
+            q: "'Company announcements' can generate trading ideas according to the module.",
+            options: ["True", "False", "Only for large-cap stocks", "Only for IPOs"],
+            answer: 0
+        },
+        {
+            q: "What is Step 2 in building a trading strategy?",
+            options: [
+                "Conduct Background Research",
+                "Formulate a Hypothesis",
+                "Design and Conduct an Experiment",
+                "Draw Conclusions"
+            ],
+            answer: 0
+        },
+        {
+            q: "Step 2 recommends using 'Minimum Viable Python' to:",
+            options: [
+                "Collect data and work to disprove your evidence",
+                "Build a full production trading system",
+                "Create a mobile app",
+                "Hack into exchanges"
+            ],
+            answer: 0
+        },
+        {
+            q: "In Step 2, you should study what?",
+            options: [
+                "The economic fundamentals of the strategy",
+                "Only the technical chart patterns",
+                "Only the social media buzz",
+                "Only analyst ratings"
+            ],
+            answer: 0
+        },
+        {
+            q: "In Step 2, you should also analyze how relationships behaved:",
+            options: ["In the past", "Only in the future", "Only today", "Only on weekends"],
+            answer: 0
+        },
+        {
+            q: "What is Step 3 in building a trading strategy?",
+            options: [
+                "Formulate a Hypothesis (Define Strategy Rules)",
+                "Ask a Question",
+                "Collect and Analyze Data",
+                "Execution"
+            ],
+            answer: 0
+        },
+        {
+            q: "Step 3 involves designing the strategy to generate trade signals based on:",
+            options: [
+                "The economic rationale",
+                "Random number generation",
+                "Astrological predictions",
+                "Coin flips"
+            ],
+            answer: 0
+        },
+        {
+            q: "The crack spread example illustrates what kind of hypothesis?",
+            options: [
+                "A widening crack spread indicating higher refining profitability and upward pressure on crude oil prices",
+                "A narrowing crack spread indicating lower gold prices",
+                "Bond yields predicting housing prices",
+                "Social media predicting cryptocurrency prices"
+            ],
+            answer: 0
+        },
+        {
+            q: "What is Step 4 in building a trading strategy?",
+            options: [
+                "Design and Conduct an Experiment",
+                "Ask a Question",
+                "Formulate a Hypothesis",
+                "Draw Conclusions"
+            ],
+            answer: 0
+        },
+        {
+            q: "Step 4 involves backtesting which is defined as:",
+            options: [
+                "A simulation of past market dynamics to assess how a trading strategy might perform in the future",
+                "Trading with real money immediately",
+                "Asking friends if the strategy is good",
+                "Reading financial news"
+            ],
+            answer: 0
+        },
+        {
+            q: "Backtesting should consider more than just PnL. Which is mentioned?",
+            options: [
+                "Significance of the strategy, sensitivity to parameter changes, impact of commissions and slippage",
+                "Only total return",
+                "Only win rate",
+                "Only Sharpe ratio"
+            ],
+            answer: 0
+        },
+        {
+            q: "'Impact of commissions and slippage' is important in backtesting.",
+            options: ["True", "False", "Only for day traders", "Only for options"],
+            answer: 0
+        },
+        {
+            q: "'Sensitivity to parameter changes' should be assessed during backtesting.",
+            options: ["True", "False", "Only for Type 1 systems", "Only for crypto"],
+            answer: 0
+        },
+        {
+            q: "What is Step 5 in building a trading strategy?",
+            options: [
+                "Collect and Analyze Data",
+                "Ask a Question",
+                "Execution",
+                "Formulate a Hypothesis"
+            ],
+            answer: 0
+        },
+        {
+            q: "Step 5 uses backtest data to assess:",
+            options: [
+                "The statistical significance of a strategy and its dynamics",
+                "How many social media followers you have",
+                "The color scheme of your trading platform",
+                "How many strategies others are running"
+            ],
+            answer: 0
+        },
+        {
+            q: "Which types of metrics are used for risk and performance analytics?",
+            options: [
+                "Transactional-based, returns-based, and factor-based metrics",
+                "Only returns-based metrics",
+                "Only transactional-based metrics",
+                "Only factor-based metrics"
+            ],
+            answer: 0
+        },
+        {
+            q: "What is Step 6 in building a trading strategy?",
+            options: [
+                "Draw Conclusions (Validate the Strategy)",
+                "Conduct Background Research",
+                "Ask a Question",
+                "Design an Experiment"
+            ],
+            answer: 0
+        },
+        {
+            q: "If you can't beat the benchmark, you might just want to:",
+            options: [
+                "Invest in the benchmark",
+                "Use more leverage",
+                "Trade more frequently",
+                "Ignore the benchmark"
+            ],
+            answer: 0
+        },
+        {
+            q: "Which of these is a factor in determining if a strategy 'works for you'?",
+            options: [
+                "Risk-adjusted returns",
+                "The color of the candlestick charts",
+                "How complex the code is",
+                "Number of monitors you own"
+            ],
+            answer: 0
+        },
+        {
+            q: "'Drawdown duration' is one factor to evaluate when validating a strategy.",
+            options: ["True", "False", "Only for forex", "Only for stocks"],
+            answer: 0
+        },
+        {
+            q: "'Volatility and win rate' are factors to evaluate when validating a strategy.",
+            options: ["True", "False", "Only for crypto", "Only for bonds"],
+            answer: 0
+        },
+        // --- Execution ---
+        {
+            q: "What is Step 7 in the strategy building process?",
+            options: ["Execution", "Ask a Question", "Backtest", "Draw Conclusions"],
+            answer: 0
+        },
+        {
+            q: "How many stages of execution does the module outline?",
+            options: ["5", "3", "7", "2"],
+            answer: 0
+        },
+        {
+            q: "What is the first stage of execution?",
+            options: [
+                "Paper Trade Manually",
+                "Fully Automated Live Trading",
+                "Semi-Automated Live Trading",
+                "Live Trade Manually"
+            ],
+            answer: 0
+        },
+        {
+            q: "How long should you paper trade manually?",
+            options: ["1 month", "1 week", "1 year", "1 day"],
+            answer: 0
+        },
+        {
+            q: "Paper trading is defined as:",
+            options: [
+                "Simulation of live market trading using virtual money",
+                "Trading with real money and real risk",
+                "Writing strategies on paper but never testing them",
+                "Using physical paper stock certificates"
+            ],
+            answer: 0
+        },
+        {
+            q: "A goal of paper trading is to 'work out the kinks'.",
+            options: ["True", "False", "Only for beginners", "Only for professionals"],
+            answer: 0
+        },
+        {
+            q: "Paper trading success guarantees live trading success.",
+            options: [
+                "False — success doesn't guarantee success",
+                "True",
+                "Only if you paper trade for 1 year",
+                "Only for index funds"
+            ],
+            answer: 0
+        },
+        {
+            q: "What is the second stage of execution?",
+            options: [
+                "Live Trade Manually",
+                "Paper Trade Manually",
+                "Fully Automated",
+                "Semi-Automated"
+            ],
+            answer: 0
+        },
+        {
+            q: "How long should you live trade manually?",
+            options: ["3-6 months", "1 week", "1 day", "2 years"],
+            answer: 0
+        },
+        {
+            q: "A goal of live trading manually is to:",
+            options: [
+                "Feel the difference of live trading and record nuances of live execution",
+                "Skip all paper trading",
+                "Automate everything immediately",
+                "Stop following strategy rules"
+            ],
+            answer: 0
+        },
+        {
+            q: "During live manual trading, you should 'write the algo to give you trade signals'.",
+            options: ["True", "False", "Only after 1 year", "Only for options"],
+            answer: 0
+        },
+        {
+            q: "What is the third stage of execution?",
+            options: [
+                "Live Trade Manually + Paper Trade the Algo",
+                "Fully Automated",
+                "Paper Trade Manually",
+                "Semi-Automated"
+            ],
+            answer: 0
+        },
+        {
+            q: "The third execution stage lasts how long?",
+            options: ["1 month", "1 year", "3-6 months", "1 week"],
+            answer: 0
+        },
+        {
+            q: "A goal of the third stage is to 'validate algorithm against manual decisions'.",
+            options: ["True", "False", "Only for stocks", "Only for futures"],
+            answer: 0
+        },
+        {
+            q: "The third stage helps to 'ensure algorithm readiness for deployment'.",
+            options: ["True", "False", "Only with real money", "Only for HFT"],
+            answer: 0
+        },
+        {
+            q: "What is the fourth stage of execution?",
+            options: [
+                "Semi-Automated Live Trading",
+                "Paper Trade Manually",
+                "Fully Automated",
+                "Live Trade Manually"
+            ],
+            answer: 0
+        },
+        {
+            q: "How long should you semi-automate live trading?",
+            options: ["3-6 months", "1 week", "1 day", "Forever"],
+            answer: 0
+        },
+        {
+            q: "In semi-automated trading, what is automated?",
+            options: [
+                "Basic scaffolding and order execution",
+                "Everything including risk management",
+                "Nothing at all",
+                "Only data collection"
+            ],
+            answer: 0
+        },
+        {
+            q: "In semi-automated trading, what is handled manually?",
+            options: [
+                "More advanced risk management and position sizing",
+                "Order execution",
+                "Data feeds",
+                "Chart generation"
+            ],
+            answer: 0
+        },
+        {
+            q: "A goal of semi-automated trading is to 'combine automation with human judgment'.",
+            options: ["True", "False", "Only for crypto", "Only for bonds"],
+            answer: 0
+        },
+        {
+            q: "What is the fifth and final stage of execution?",
+            options: [
+                "Fully Automated Live Trading",
+                "Paper Trading",
+                "Semi-Automated",
+                "Live Trade Manually"
+            ],
+            answer: 0
+        },
+        {
+            q: "Fully automated live trading lasts for how long?",
+            options: ["Indefinitely (∞)", "1 month", "6 months", "1 year"],
+            answer: 0
+        },
+        {
+            q: "Fully automated trading includes:",
+            options: [
+                "Advanced order entry, position sizing, and dynamic risk management",
+                "Only basic order execution",
+                "Only charting",
+                "Only data collection"
+            ],
+            answer: 0
+        },
+        {
+            q: "A goal of fully automated trading is to 'reduce emotional decision-making biases'.",
+            options: ["True", "False", "Only for day trading", "Only for swing trading"],
+            answer: 0
+        },
+        {
+            q: "A goal of fully automated trading is to 'optimize scalability and execution speed'.",
+            options: ["True", "False", "Only for HFT", "Only for institutional traders"],
+            answer: 0
+        },
+        // --- Key Takeaways & General ---
+        {
+            q: "According to the module, retail traders CAN compete in algorithmic trading.",
+            options: ["True", "False", "Only with \$1M+", "Only in certain countries"],
+            answer: 0
+        },
+        {
+            q: "Market inefficiencies are described as temporary asset mispricings.",
+            options: ["True", "False", "Only in crypto", "Only for blue chip stocks"],
+            answer: 0
+        },
+        {
+            q: "Edge in the dice game analogy means paying less than _____ to play infinite times.",
+            options: ["\$333", "\$500", "\$1000", "\$167"],
+            answer: 0
+        },
+        {
+            q: "How many steps does the module outline from idea to execution?",
+            options: ["7", "5", "10", "3"],
+            answer: 0
+        },
+        {
+            q: "The module says you need dozens of strategies to succeed.",
+            options: [
+                "False — it does NOT require dozens of strategies",
+                "True",
+                "Only for institutions",
+                "Only for day traders"
+            ],
+            answer: 0
+        },
+        {
+            q: "Which is listed FIRST in the execution pipeline?",
+            options: [
+                "Paper Trade Manually",
+                "Semi-Automated",
+                "Fully Automated",
+                "Live Trade Manually"
+            ],
+            answer: 0
+        },
+        {
+            q: "Which is listed LAST in the execution pipeline?",
+            options: [
+                "Fully Automated Live Trading",
+                "Paper Trade Manually",
+                "Semi-Automated",
+                "Live Trade Manually"
+            ],
+            answer: 0
+        },
+        {
+            q: "The correct order of execution stages is: Paper → Live Manual → Manual+Paper Algo → Semi-Auto → Fully Auto.",
+            options: ["True", "False", "Reversed", "Missing a step"],
+            answer: 0
+        },
+        {
+            q: "What framework does the module provide?",
+            options: [
+                "A framework to take strategies from idea to execution",
+                "A framework for social media marketing",
+                "A framework for retirement planning only",
+                "A framework for real estate investing"
+            ],
+            answer: 0
+        },
+        {
+            q: "The crack spread example is used to illustrate which step?",
+            options: [
+                "Step 3: Formulate a Hypothesis",
+                "Step 1: Ask a Question",
+                "Step 5: Collect and Analyze Data",
+                "Step 7: Execution"
+            ],
+            answer: 0
+        }
+    ];
+
+    // ====================================================================
+    // QUIZ CONFIGURATION — Change these to adjust the quiz
+    // ====================================================================
+    const QUIZ_CONFIG = {
+        title: "Algorithmic Trading for Non-Professional Traders",
+        subtitle: "Module 3 — Knowledge Check",
+        questionsPerQuiz: 20,
+        passingPercent: 70
+    };
+
+    // ====================================================================
+    // QUIZ ENGINE — No need to modify below for new question sets
+    // ====================================================================
+    let currentQuiz = [];
+    let currentIndex = 0;
+    let userAnswers = [];
+
+    function shuffle(arr) {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+    }
+
+    function startQuiz() {
+        currentQuiz = shuffle(QUESTION_BANK).slice(0, QUIZ_CONFIG.questionsPerQuiz);
+        currentIndex = 0;
+        userAnswers = new Array(currentQuiz.length).fill(null);
+        renderQuestion();
+    }
+
+    function renderStart() {
+        document.getElementById('app').innerHTML = `
+            <div class="quiz-header">
+                <h1>${QUIZ_CONFIG.title}</h1>
+                <p>${QUIZ_CONFIG.subtitle}</p>
+            </div>
+            <div class="quiz-card start-screen">
+                <div class="icon">📊</div>
+                <h2>Ready to Test Your Knowledge?</h2>
+                <p>You'll be quizzed on ${QUIZ_CONFIG.questionsPerQuiz} randomly selected questions from a bank of ${QUESTION_BANK.length}. Each attempt gives you a different set in a different order.</p>
+                <div class="start-stats">
+                    <div class="start-stat">
+                        <div class="num">${QUIZ_CONFIG.questionsPerQuiz}</div>
+                        <div class="label">Questions</div>
+                    </div>
+                    <div class="start-stat">
+                        <div class="num">${QUESTION_BANK.length}</div>
+                        <div class="label">Question Bank</div>
+                    </div>
+                    <div class="start-stat">
+                        <div class="num">${QUIZ_CONFIG.passingPercent}%</div>
+                        <div class="label">To Pass</div>
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="startQuiz()">Start Quiz →</button>
+            </div>
+        `;
+    }
+
+    function renderQuestion() {
+        const q = currentQuiz[currentIndex];
+        const progress = ((currentIndex) / currentQuiz.length) * 100;
+        const letters = ['A', 'B', 'C', 'D'];
+
+        let optionsHTML = q.options.map((opt, i) => `
+            <button class="option-btn ${userAnswers[currentIndex] === i ? 'selected' : ''}" onclick="selectOption(${i})">
+                <span class="option-letter">${letters[i]}</span>
+                <span>${opt}</span>
+            </button>
+        `).join('');
+
+        document.getElementById('app').innerHTML = `
+            <div class="quiz-header">
+                <h1>${QUIZ_CONFIG.title}</h1>
+            </div>
+            <div class="progress-container">
+                <div class="progress-bar" style="width: ${progress}%"></div>
+            </div>
+            <div class="progress-text">
+                <span>Question ${currentIndex + 1} of ${currentQuiz.length}</span>
+                <span>${Math.round(progress)}% Complete</span>
+            </div>
+            <div class="quiz-card" key="${currentIndex}">
+                <span class="question-number">Question ${currentIndex + 1}</span>
+                <div class="question-text">${q.q}</div>
+                <div class="options-list">
+                    ${optionsHTML}
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <button class="btn btn-secondary" onclick="prevQuestion()" ${currentIndex === 0 ? 'disabled' : ''}>← Back</button>
+                ${currentIndex === currentQuiz.length - 1
+                    ? `<button class="btn btn-primary" onclick="submitQuiz()" ${userAnswers[currentIndex] === null ? 'disabled' : ''}>Submit Quiz</button>`
+                    : `<button class="btn btn-primary" onclick="nextQuestion()" ${userAnswers[currentIndex] === null ? 'disabled' : ''}>Next →</button>`
+                }
+            </div>
+        `;
+    }
+
+    function selectOption(i) {
+        userAnswers[currentIndex] = i;
+        renderQuestion();
+    }
+
+    function nextQuestion() {
+        if (currentIndex < currentQuiz.length - 1) {
+            currentIndex++;
+            renderQuestion();
+        }
+    }
+
+    function prevQuestion() {
+        if (currentIndex > 0) {
+            currentIndex--;
+            renderQuestion();
+        }
+    }
+
+    function submitQuiz() {
+        let correct = 0;
+        const results = currentQuiz.map((q, i) => {
+            const isCorrect = userAnswers[i] === q.answer;
+            if (isCorrect) correct++;
+            return { ...q, userAnswer: userAnswers[i], isCorrect, index: i };
+        });
+
+        const percent = Math.round((correct / currentQuiz.length) * 100);
+        const grade = percent >= 80 ? 'great' : percent >= QUIZ_CONFIG.passingPercent ? 'ok' : 'bad';
+        const letters = ['A', 'B', 'C', 'D'];
+
+        let reviewHTML = results.map((r, i) => {
+            const cls = r.isCorrect ? 'correct-card' : 'wrong-card';
+            const badge = r.isCorrect
+                ? '<span class="badge correct-badge">✓ Correct</span>'
+                : '<span class="badge wrong-badge">✗ Incorrect</span>';
+            const detail = r.isCorrect
+                ? `<span class="green">Your answer: ${letters[r.userAnswer]}. ${r.options[r.userAnswer]}</span>`
+                : `<span class="red">Your answer: ${letters[r.userAnswer]}. ${r.options[r.userAnswer]}</span><br><span class="green">Correct answer: ${letters[r.answer]}. ${r.options[r.answer]}</span>`;
+            return `
+                <div class="review-card ${cls}">
+                    ${badge}
+                    <div class="rc-q">${i + 1}. ${r.q}</div>
+                    <div class="rc-detail">${detail}</div>
+                </div>
+            `;
+        }).join('');
+
+        document.getElementById('app').innerHTML = `
+            <div class="quiz-header">
+                <h1>${QUIZ_CONFIG.title}</h1>
+            </div>
+            <div class="quiz-card results-screen">
+                <h2>${percent >= QUIZ_CONFIG.passingPercent ? '🎉 Congratulations!' : '📚 Keep Studying!'}</h2>
+                <p class="subtitle">${percent >= QUIZ_CONFIG.passingPercent ? 'You passed the quiz!' : `You need ${QUIZ_CONFIG.passingPercent}% to pass. Try again!`}</p>
+                <div class="score-circle ${grade}">
+                    <div class="score-num">${percent}%</div>
+                    <div class="score-label">Score</div>
+                </div>
+                <div class="results-stats">
+                    <div class="result-stat correct-stat">
+                        <div class="rs-num">${correct}</div>
+                        <div class="rs-label">Correct</div>
+                    </div>
+                    <div class="result-stat wrong-stat">
+                        <div class="rs-num">${currentQuiz.length - correct}</div>
+                        <div class="rs-label">Incorrect</div>
+                    </div>
+                </div>
+                <div class="btn-group-center">
+                    <button class="btn btn-primary" onclick="startQuiz()">Retry with New Questions</button>
+                    <button class="btn btn-secondary" onclick="renderStart()">Back to Home</button>
+                </div>
+            </div>
+            <div class="review-title">📋 Review Your Answers</div>
+            <div class="review-grid">
+                ${reviewHTML}
+            </div>
+            <div class="btn-group-center" style="margin-bottom: 48px;">
+                <button class="btn btn-primary" onclick="startQuiz()">Retry with New Questions</button>
+                <button class="btn btn-secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})">Back to Top</button>
+            </div>
+        `;
+    }
+
+    // Initialize
+    renderStart();
+    </script>
+</body>
+</html>
